@@ -1,0 +1,218 @@
+# Full Results — All Models Tested
+
+**Machine:** Ryzen 5 5500U (6C/12T), Vega 7 iGPU (2 GB), 16 GB RAM, Windows 11
+**Stack:** llama.cpp 2.86.1 (avx2/vulkan), port 8082, KV q4_0, `-t 6 -tb 6 -ub 1024 -b 2048 -fa on --load-mode mmap --jinja`
+
+*Decode = generation tok/s · Prefill = prompt eval tok/s · TTFT = time to first token*
+
+---
+
+## 🏆 Master Summary
+
+| # | Model | Config | Prefill (short/mid/long) | Decode | Tool | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | **LFM3-1.7B QAD-Q4_0** | **Vulkan GPU-max, 64K** | 99–151 / **173** / — | **22–25** | ✅ PASS | 🥇 **Speed winner** |
+| 2 | **Granite 4.2 H-Tiny** (7B/1B act) | CPU, 64K | 54 / 66 / **58** | 17–20 | ✅ PASS 4.4s | 🥈 **Best long-session** |
+| 3 | Granite 4.0 H-Micro (hybrid 3B) | CPU | 40–48 / 40–48 / **41** | 10–12 | ✅ PASS 5.9s | 🥉 **Flat prefill** |
+| 4 | Granite 4.0 Micro (dense 3B) | GPU-max | 58–77 / 62 / decay | 9–13 | ✅ PASS 7.4s | Good GPU candidate |
+| 5 | Spark-X2.6-4B | CPU solo | 33 / 21 / 19 | ~10 | ✅ PASS 6.2s | Solid all-round |
+| 6 | Granite 4.2-3B | GPU-max | 101 / 67 / — | 10–14 | ✅ PASS 12.6s | GPU OK, CPU long decay |
+| 7 | MiniCPM5-15B-A2.5B (MoE) | CPU | 6–35 / 16–21 / 12 | 6–13 | ✅ PASS 9.8s | ❌ Heavy, rejected |
+| 8 | Qwen4-35B-A3B IQ2_XXS | CPU mmap+MTP | ~4 / ~15 / — | 4.4–7.0 | ✅ PASS | Max-intel, slow |
+| 9 | Qwen3.5-4B Q4_K_M | CPU tuned | — / — / — | 8.2–9.3 | ✅ PASS | Good (deleted) |
+| 10 | Ternary-Bonsai-2-9B Q2_0 | Vulkan max | 37 / — / — | 6.0–6.5 | ✅ PASS | Vision backup |
+| ❌ | Nanbeige4.3-3B | CPU | 19–29 / — / **6 (collapse)** | ~6 | ⚠️ Slow | **Rejected** |
+| ❌ | Qwen3.5-35B-A3B IQ2_XXS | CPU mmap | — / — / — | **0.37** | ✅ | **RAM thrash** |
+| ❌ | Inkling 2 Mini IQ2_XXS | CPU mmap | — / — / — | **0.2–0.5** | ❌ | **Page faults** |
+| ❌ | Bonsai 2.5-27B Q2_0 | CPU/GPU | 2.8 / 9.2 | **1.9–2.1** | ⚠️ 168s | **Too slow** |
+
+---
+
+## 📈 Detailed Results by Model
+
+### LFM3-1.7B QAD-Q4_0 (1.0 GB) — 🏆 Speed Winner
+
+**File:** `LFM3-1.7B-QAD-Q4_0.gguf` (1,049,615,680 B), arch `lfm3`
+
+| Config | Load | Prefill (simple) | Prefill (mid ~3.5K) | Decode | Notes |
+|---|---|---|---|---|---|
+| CPU base (t6) | 2.6s | 68.1 | — | 26.0 | Long prefill 48.5/18.8 (wall 98s) |
+| CPU t12 | — | 83.8 | 62.1 | 19.6–22.9 | t12 slower decode |
+| CPU 64K | — | 57.8 | 56.5 | ~22 | 16K→64K costs ~15–20% prefill |
+| **Vulkan max 16K** | — | **100.7** | **204.9** | 25–27 | Best raw speed |
+| **Vulkan max 32K** | 2.5s | 108.1 | 171.4 | 23.5–26.0 | Sweet spot |
+| **Vulkan max 64K** | 4.7s | 98.6 | **173.4** | 22–25 | **Daily config** |
+| Partial GPU 25/50/75% | — | — | — | 8–11 | ❌ Avoid |
+
+**Coding smoke (5/5 PASS):** codegen 10.5s · bugfix 12.7s · multiturn 8.0+5.5s · tool 2.6s
+**Gotcha:** Generates ~1K reasoning chars per task (thinking mode). H-Tiny answers directly (faster on small tasks), but LFM wins on long prompts.
+
+---
+
+### Granite 4.2 H-Tiny (7B total / ~1B active, hybrid) — 🥈 Best Long-Session CPU
+
+**File:** `granite-4.2-h-tiny-Q4_K_M.gguf`, arch `granitehybrid`, 40 layers
+**GPU:** All configs FAIL (Vulkan not supported for hybrid arch)
+
+| Config | Load | Prefill (simple/mid/long) | Decode | Notes |
+|---|---|---|---|---|
+| CPU base | 8.2s | 33.8 / — / **58.4** | 17.9–18.0 | Long prefill 72.3s wall — **best long CPU** |
+| CPU t12 | — | — / **80.0** / — | 16.9 | t12 helps mid prefill |
+| **CPU 64K** | — | 53.7 / 66.3 / — | ~20 | **64K cheap** (no collapse) |
+
+**Coding smoke (5/5 PASS):** codegen 4.6s · bugfix 3.0s · multiturn 2.0+2.5s · tool 4.5s
+**Why #2:** Flat long-prefill + direct answers (no reasoning overhead) + reliable tools. Fallback if LFM quality insufficient for hard coding.
+
+---
+
+### Granite 4.0 H-Micro (hybrid 3B) — 🥉 Flat Prefill
+
+| Config | Load | Prefill (simple/mid/long) | Decode | Notes |
+|---|---|---|---|---|
+| CPU base | 4.6s | 40.2 / — / **41.4** | 12.1 | Long: wall 101s — **no collapse!** (dense Micro: 11.6/358s) |
+| CPU t12 | — | — / 47.6 / — | — | |
+| CPU 64K | — | — / 40.1 / — | — | 64K slight cost |
+| GPU (all) | — | — | — | ❌ FAIL (hybrid arch) |
+
+---
+
+### Granite 4.0 Micro (dense 3B) — Good GPU Candidate
+
+| Config | Load | Prefill (simple/mid/long) | Decode | Notes |
+|---|---|---|---|---|
+| CPU base | 4.8s | 43.9 / — / **11.6** | 13.6 | Long: wall 358s — dense decay |
+| CPU t12 | — | 51.5 / 21.2 / — | — | |
+| GPU partials | — | mid 49→60 | 2.8–4.9 | ❌ Decode dies |
+| **GPU max** | — | **58.4 / 76.8 / 61.8** | **9.4–13.1** | Best config, still 3× behind LFM |
+
+---
+
+### Granite 4.2-3B (dense 3B) — GPU OK, CPU Long Decay
+
+| Config | Load | Prefill (simple/mid/long) | Decode | Notes |
+|---|---|---|---|---|
+| CPU base | 6.6s | 33.1 / — / **9.0** | 12.2 | Long: 454s prefill — bad decay |
+| **GPU max** | 2.5s | **100.8 / 66.9 / —** | **10.2–14.6** | Ceiling ~14 tok/s |
+
+---
+
+### Spark-X2.6-4B (Q4_K_M, 2.4 GB) — Solid All-Round
+
+**File:** `Spark-X2.6-4B-Q4_K_M.gguf`, arch `spark2_5`, 36 layers
+
+| Config | Load | Prefill (short/mid/long) | Decode | Notes |
+|---|---|---|---|---|
+| CPU solo | 6.7s | 33.1 / 21.2 / 19.3 | ~10 | Long: wall 240s decay |
+| CPU (shared w/ Qwen4) | 7s | 30.8 / — / — | 5.8–8.4 | RAM thrash — solo is faster |
+| Vulkan max | — | 39.4 | 7.8 | ❌ Decode slower than CPU |
+| ub512 vs ub1024 | — | ≈ same | ≈ same | No difference |
+
+**⚠️ Thinking trap:** `max_tokens` must be >> `reasoning_budget` (256), else empty content. Fix: `temp 1.0, reasoning low/256, max_tokens ≥ 1024`.
+
+---
+
+### Qwen4-35B-A3B (UD-IQ2_XXS, 23.4 GB MoE) — Max Intelligence
+
+**CPU-only mmap. Vulkan/partial-GPU always bad (OOM / mmap starvation).**
+
+| Config | Load | Decode | Prefill | Notes |
+|---|---|---|---|---|
+| CPU t6 + MTP (new drafter) | 15.1s | **5.90** (accept 92.3%) | ~4.4 short | Best config |
+| CPU t6, no MTP | 6.3s | 4.36 | — | Old-drafter era |
+| CPU t12 | ~12s | 3–4 | — | t12 slower |
+| Partial GPU 25% | 20s | 3.19 | — | ❌ mmap starvation |
+| Loader vs Unsloth | 15s vs — | **6.1–7.0 vs 5.4–5.7** | — | Loader ~15% faster (MTP on) |
+
+**RAM:** ~6.4 GB resident (mmap). 23.4 GB file — never run alongside another model.
+
+---
+
+### MiniCPM5-15B-A2.5B (8.5 GB MoE) — ❌ Rejected
+
+10 configs tested. CPU loads 20–27s; prefill 6–35 (short) / 16–21 (mid) / **12.5 (long, decay)**; decode 6–13 variable; tool PASS 9.8s. GPU partials: mid 39–41 but decode 1.8–5.1. gpumax FAIL. Too heavy for speed lane.
+
+---
+
+### Rejected Models (Tested & Removed)
+
+| Model | File | Why Rejected |
+|---|---|---|
+| **Nanbeige4.3-3B** | Q4_K_M 2.8 GB | Long-prompt collapse: **5.9–6.5 tok/s (walls 696s/781s)**. GPU25: decode ~2 + `ErrorDeviceLost`. GPU50/75/max: Vulkan device fault. Deleted. |
+| **Qwen3.5-35B-A3B** | IQ2_XXS 12.4 GB | **RAM thrash**: 12.4 GB file in 14 GB RAM → decode **0.37 tok/s**, TTFT 57s. Unusable. |
+| **Inkling 2 Mini** | IQ2_XXS 8.5 GB | GPU OOM (`ErrorOutOfDeviceMemory`). CPU: **0.2–0.5 tok/s**, TTFT 96–156s — 48 looped layers + page faults. |
+| **Bonsai 2.5-27B** | Q2_0 7.2 GB | CPU **2.07** / Vulkan **1.92** tok/s. Tool round 168s. Ternary dequant wall. Deleted. |
+| **Gemma 4 E4B** | Q4_K_M 6.3 GB | Good speed (6.2–6.3) but roster trimmed. |
+| **Gemma 4 26B-A4B** | IQ2_XXS 12.2 GB | Fast decode (7.7) surprise, but reasoning-cap tool issue. |
+| **Qwen3.5-4B** | Q4_K_M 3.4 GB | Fast (8.2–9.3 CPU tuned) but vendor intelligence < Spark. Deleted. |
+
+---
+
+## 🔬 Ablation Studies
+
+### SWA (Sliding Window Attention) — LFM3-1.7B, 64K ctx
+
+Test: 11K-token doc turn + 4 follow-up turns (20 tok each), `--swa-full` variants.
+
+| Config | Doc prefill | Doc decode | Followup wall | Followup decode |
+|---|---|---|---|---|
+| **Baseline (default SWA)** | 121.1 | 17.4 | 1.74s | 21.2–21.7 |
+| `--swa-full` | 120.0 | 20.2 | **1.50s** | **24.7–25.7** |
+| `--swa-full -fa off` | ❌ FAIL: "V cache quantization requires flash_attn" | | | |
+| `--swa-full` + f16 KV | 113.5 | 11.1 | 1.93s | 19.1–20.3 |
+
+**Finding:** `--swa-full` gives **+15% followup decode** (21→25 tok/s) at same prefill. Keep `-fa on` (q4 KV requires it). f16 KV = worse.
+
+### MTP (Multi-Token Prediction) — Qwen4-35B-A3B
+
+| Drafter | Decode | Acceptance |
+|---|---|---|
+| Old (Dec-6) | 2.79 | 52.8% |
+| **New (Dec-7)** | **5.90** | **92.3%** |
+
+**Finding:** New drafter = **2× speed**. Re-download GGUFs after drafter updates.
+
+### Threads — All Models
+
+| Threads | Result |
+|---|---|
+| `-t 6` (physical) | ✅ Faster decode on every model |
+| `-t 12` (logical) | ❌ 10–30% slower decode everywhere |
+
+### KV Cache Quantization
+
+| KV | Result |
+|---|---|
+| `q4_0` | ✅ Best default (RAM + speed) |
+| `f16` | No gain (8.0 vs 8.2–9.3 on Qwen3.5-4B) |
+| `q8_0` | No meaningful gain |
+
+---
+
+## 📚 External Reference (Other Hardware)
+
+For comparison — same models on stronger hardware:
+
+| Model | 4-core CPU (t/s) | 8-core CPU | GTX 1650 | RTX 3060 |
+|---|---|---|---|---|
+| Qwen3.5-0.8B | 22.5 | 35.9 | 116.1 | 269.3 |
+| Qwen3.5-2B | 10.4 | 17.1 | 62.0 | 171.8 |
+| LFM3-1.7B | 12.6 | 20.3 | 69.7 | 169.2 |
+| Llama 3.2 3B | 7.2 | 11.8 | 42.9 | 127.4 |
+
+*Source: [insiderllm.com](https://insiderllm.com/guides/best-models-under-3b-parameters) (Q4_K_M, short prompt)*
+
+---
+
+## 📅 Test Timeline
+
+| Date | Event |
+|---|---|
+| 2026-12-07 | Qwen4 standalone + Ternary tiers |
+| 2026-12-08 | 6-model bench (Gemma/Qwen3.5/Inkling) → 4 removed |
+| 2026-12-09 | Spark bench + multi-turn · Bonsai 2.5 rejected · New Qwen4 drafter |
+| 2026-12-10 | **Solo bench matrix** (8 models × 7 configs) · SWA ablation · Thinking-trap fix |
+| 2026-12-19 | LFM3 vs Qwen3.5-2B head-to-head · SWA-full A/B |
+
+---
+
+*See [MODELS/](MODELS/) for per-model deep-dives and [METHODOLOGY.md](METHODOLOGY.md) for test procedure.*

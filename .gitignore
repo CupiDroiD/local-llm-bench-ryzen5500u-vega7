@@ -1,0 +1,24 @@
+# Results (regenerate locally)
+results/*.json
+!results/.gitkeep
+
+# Logs
+*.log
+server.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Model files (never commit)
+*.gguf
+*.safetensors
+
+# Secrets
+*.key
+*.env

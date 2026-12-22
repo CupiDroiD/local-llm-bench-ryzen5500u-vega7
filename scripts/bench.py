@@ -330,7 +330,8 @@ def main():
     p.add_argument("--tag", default=None, help="Result filename tag")
     p.add_argument("--cooldown", type=int, default=60, help="Seconds before starting")
     p.add_argument("--no-smoke", action="store_true", help="Skip coding smoke tests")
-    p.add_argument("--extra", nargs="*", default=None, help="Extra llama-server args")
+    p.add_argument("--extra", nargs=argparse.REMAINDER, default=None,
+                   help="Extra llama-server args (must come last, e.g. --extra -t 6 -fa on)")
     args = p.parse_args()
 
     if not Path(args.model).exists():

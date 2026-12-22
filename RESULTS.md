@@ -20,6 +20,8 @@
 | 7 | MiniCPM5-15B-A2.5B (MoE) | CPU | 6–35 / 16–21 / 12 | 6–13 | ✅ PASS 9.8s | ❌ Heavy, rejected |
 | 8 | Qwen4-35B-A3B IQ2_XXS | CPU mmap+MTP | ~4 / ~15 / — | 4.4–7.0 | ✅ PASS | Max-intel, slow |
 | 9 | Qwen3.5-4B Q4_K_M | CPU tuned | — / — / — | 8.2–9.3 | ✅ PASS | Good (deleted) |
+| 11 | **MiniCPM5-2B** Q4_K_M | Vulkan GPU-max, 64K | — / 87 / — | 13.5 | ✅ PASS | Solid, behind LFM3 |
+| 12 | **MobileLLM-R2-2.5B** Q4_K_M | Vulkan GPU-max, 32K, `--swa-full` | — / 75.6 / — | 12.0 | ✅ PASS | Best tool/agent smarts, slower decode |
 | 10 | Ternary-Bonsai-2-9B Q2_0 | Vulkan max | 37 / — / — | 6.0–6.5 | ✅ PASS | Vision backup |
 | ❌ | Nanbeige4.3-3B | CPU | 19–29 / — / **6 (collapse)** | ~6 | ⚠️ Slow | **Rejected** |
 | ❌ | Qwen3.5-35B-A3B IQ2_XXS | CPU mmap | — / — / — | **0.37** | ✅ | **RAM thrash** |

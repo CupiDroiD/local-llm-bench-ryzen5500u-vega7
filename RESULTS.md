@@ -22,6 +22,7 @@
 | 9 | Qwen3.5-4B Q4_K_M | CPU tuned | — / — / — | 8.2–9.3 | ✅ PASS | Good (deleted) |
 | 11 | **MiniCPM5-2B** Q4_K_M | Vulkan GPU-max, 64K | — / 87 / — | 13.5 | ✅ PASS | Solid, behind LFM3 |
 | 12 | **MobileLLM-R2-2.5B** Q4_K_M | Vulkan GPU-max, 32K, `--swa-full` | — / 75.6 / — | 12.0 | ✅ PASS | Best tool/agent smarts, slower decode |
+| 13 | **Gemma-4-E2B QAT** UD-Q4_K_XL | Vulkan max + **MTP n=2**, 32K | — / 334 / — | **21.0** | ✅ PASS 0.73s | 🥇 **Prefill king** (444 w/ fa-off) |
 | 10 | Ternary-Bonsai-2-9B Q2_0 | Vulkan max | 37 / — / — | 6.0–6.5 | ✅ PASS | Vision backup |
 | ❌ | Nanbeige4.3-3B | CPU | 19–29 / — / **6 (collapse)** | ~6 | ⚠️ Slow | **Rejected** |
 | ❌ | Qwen3.5-35B-A3B IQ2_XXS | CPU mmap | — / — / — | **0.37** | ✅ | **RAM thrash** |

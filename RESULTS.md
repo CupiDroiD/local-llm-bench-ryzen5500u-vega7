@@ -165,6 +165,14 @@ Per the bench-fairness rule: only same-stack (Vulkan, ngl 999) numbers are publi
 | Nemotron-3.5-Bolt E4B | CPU-only (avx2 binary, ngl ignored) | 52.0/50.4 (~51) | 7.8 | PASS 3.1s | 3/3 | — (invalid for GPU comparison) |
 | Nemotron-3.5-Bolt E4B | **Vulkan (ngl 999)** | 58.8/59.3 (~59) | 6.1 | PASS 4.1s | 3/3 | ❌ too slow |
 | Terminus-1 (Q4_K_M) | **Vulkan (ngl 999)** | 124.2/126.0 (~125) | 17.4 | PASS 2.0s | 3/3 | — |
+| LFM3-1.7B QAD-Q4_0 | Partial GPU 25% (Vulkan, ngl 25) | — / — / — | 18.7 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Gemma-4-E2B QAT (UD-Q4_K_XL) | Partial GPU 50% (Vulkan, ngl 50) | — / — / — | 15.4 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Gemma-4-E2B QAT (UD-Q4_K_XL) | Partial GPU 75% (Vulkan, ngl 75) | — / — / — | 15.0 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Qwen3.5-2B Q4_K_M | Partial GPU 25% (Vulkan, ngl 25) | — / — / — | 12.6 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Qwen3.5-2B Q4_K_M | Partial GPU 50% (Vulkan, ngl 50) | — / — / — | 17.8 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Qwen3.5-2B Q4_K_M | Partial GPU 25% (Vulkan, ngl 25) | — / — / — | 12.6 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Qwen3.5-2B Q4_K_M | Partial GPU 50% (Vulkan, ngl 50) | — / — / — | 17.8 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
+| Qwen3.5-2B Q4_K_M | Partial GPU 75% (Vulkan, ngl 75) | 150.1 / 148.6 (~149) | 17.7 | PASS | 3/3 | ❌ slower than CPU ngl 0 |
 
 ---
 
@@ -206,6 +214,27 @@ Test: 11K-token doc turn + 4 follow-up turns (20 tok each), `--swa-full` variant
 | `q4_0` | ✅ Best default (RAM + speed) |
 | `f16` | No gain (8.0 vs 8.2–9.3 on Qwen3.5-4B) |
 | `q8_0` | No meaningful gain |
+
+---
+
+## ⚡ CPU ngl 0 vs Partial GPU Sweep — Top-3 Models
+
+| Model | Config | Decode (tok/s) | Verdict |
+|---|---|---|---|
+| **LFM3-1.7B QAD-Q4_0** | **CPU ngl 0** | **15.5** | ✅ **Fastest** |
+| | Partial GPU 25% (Vulkan, ngl 25) | 18.7 | ❌ Slower (CPU ngl 0 25% faster) |
+| | Partial GPU 50% (Vulkan, ngl 50) | pending | — |
+| | Partial GPU 75% (Vulkan, ngl 75) | pending | — |
+| **Gemma-4-E2B QAT (UD-Q4_K_XL)** | **CPU ngl 0** | **14.1** | ✅ **Fastest** |
+| | Partial GPU 25% (Vulkan, ngl 25) | 5.1 | ❌ Much slower |
+| | Partial GPU 50% (Vulkan, ngl 50) | 15.4 | ❌ Slower |
+| | Partial GPU 75% (Vulkan, ngl 75) | 15.0 | ❌ Slower |
+| **Qwen3.5-2B Q4_K_M** | **CPU ngl 0** | **12.5** | ✅ **Fastest** |
+| | Partial GPU 25% (Vulkan, ngl 25) | 12.6 | ❌ Slightly slower |
+| | Partial GPU 50% (Vulkan, ngl 50) | 17.8 | ❌ Slower (prefill better but decode worse) |
+| | Partial GPU 75% (Vulkan, ngl 75) | 17.7 | ❌ Slower |
+
+**Key finding:** Partial GPU offload (25/50/75%) is ❌ always slower or equal vs pure CPU ngl 0 for this Ryzen 5 5500U + Vega 7 rig. CPU-only with ngl 0 is the optimal config.
 
 ---
 

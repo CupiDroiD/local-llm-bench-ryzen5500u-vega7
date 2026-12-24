@@ -150,6 +150,23 @@
 
 ---
 
+## 📌 2026-12-24 Additions — Vulkan re-run (backend-labeled)
+
+The first pass for LFM2.5-8B-A1B, Nemotron-3.5-Bolt E2B/E4B used the avx2 (CPU-only) server binary → `server.log` shows `warning: no usable GPU found, --gpu-layers option will be ignored` → those runs are CPU-only (ngl ignored) and are **not** comparable with GPU-stage numbers. Vulkan re-runs (backend `llama.cpp-win-x86_64-vulkan-avx2-2.86.1`, ngl 999, ctx 65536) completed 2026-12-24; `server.log` verified NO warning for them.
+
+Per the bench-fairness rule: only same-stack (Vulkan, ngl 999) numbers are publishable for comparison.
+
+| Model | Stage | Prefill (A/B mean) | Decode | Tool | Smoke | Verdict |
+|---|---|---|---|---|---|---|
+| LFM2.5-8B-A1B-Q4_K_M | CPU-only (avx2 binary, ngl ignored) | 59.8/60.8 (~60) | 22.1 | PASS 7.3s | 3/3 | — (invalid for GPU comparison) |
+| LFM2.5-8B-A1B-Q4_K_M | **Vulkan (ngl 999)** | 81.9/84.2 (~83) | 14.7 | PASS 13.8s | 3/3 | — |
+| Nemotron-3.5-Bolt E2B | CPU-only (avx2 binary, ngl ignored) | 119.4/143.0 (~131) | 13.8 | PASS 1.4s | 3/3 | — (invalid for GPU comparison) |
+| Nemotron-3.5-Bolt E2B | **Vulkan (ngl 999)** | 176.2/229.9 (~203) | 11.5 | PASS 1.9s | 3/3 | — |
+| Nemotron-3.5-Bolt E4B | CPU-only (avx2 binary, ngl ignored) | 52.0/50.4 (~51) | 7.8 | PASS 3.1s | 3/3 | — (invalid for GPU comparison) |
+| Nemotron-3.5-Bolt E4B | **Vulkan (ngl 999)** | 58.8/59.3 (~59) | 6.1 | PASS 4.1s | 3/3 | ❌ too slow |
+
+---
+
 ## 🔬 Ablation Studies
 
 ### SWA (Sliding Window Attention) — LFM3-1.7B, 64K ctx
@@ -215,6 +232,7 @@ For comparison — same models on stronger hardware:
 | 2026-12-09 | Spark bench + multi-turn · Bonsai 2.5 rejected · New Qwen4 drafter |
 | 2026-12-10 | **Solo bench matrix** (8 models × 7 configs) · SWA ablation · Thinking-trap fix |
 | 2026-12-19 | LFM3 vs Qwen3.5-2B head-to-head · SWA-full A/B |
+| 2026-12-24 | Vulkan re-run for LFM2.5-8B-A1B, Nemotron-3.5-Bolt E2B/E4B (earlier CPU-stage runs invalid: avx2 binary, ngl ignored) |
 
 ---
 

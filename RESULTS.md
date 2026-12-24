@@ -164,6 +164,7 @@ Per the bench-fairness rule: only same-stack (Vulkan, ngl 999) numbers are publi
 | Nemotron-3.5-Bolt E2B | **Vulkan (ngl 999)** | 176.2/229.9 (~203) | 11.5 | PASS 1.9s | 3/3 | — |
 | Nemotron-3.5-Bolt E4B | CPU-only (avx2 binary, ngl ignored) | 52.0/50.4 (~51) | 7.8 | PASS 3.1s | 3/3 | — (invalid for GPU comparison) |
 | Nemotron-3.5-Bolt E4B | **Vulkan (ngl 999)** | 58.8/59.3 (~59) | 6.1 | PASS 4.1s | 3/3 | ❌ too slow |
+| Terminus-1 (Q4_K_M) | **Vulkan (ngl 999)** | 124.2/126.0 (~125) | 17.4 | PASS 2.0s | 3/3 | — |
 
 ---
 

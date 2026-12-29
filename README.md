@@ -28,8 +28,8 @@ All runs below use `llama-server` `2.86.1` (`vulkan` `ngl=999` with `-ub 256 -b 
 | 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999` | **2.01s** | 667 MB | 171.5 tok/s | **27.3–27.8 tok/s** | ✅ / ✅ / ✅ |
 | 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999` | 2.31s | 850 MB | **176.6 tok/s** | **25.8–27.7 tok/s** | ✅ / ✅ / ✅ *(+Vision)* |
 | 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999` | 2.74s | **588 MB** | 125.0 tok/s | **24.9–25.5 tok/s** | ✅ / ✅ / ✅ |
-| 4 | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` `--no-mmap` | **16.4s** *(91.8s mmap)* | 6.45 GB | 92.7 mid *(123.3 ub512)* | **19.9–21.3 tok/s** | ✅ / ✅ / ✅ |
-| 5 | **LFM2.5-8B-A1B** (`Q4_K_M`, 8.3B/1.5B MoE) | 4.80 GB | Vulkan `ngl=999` `budget=128` | **5.93s** | 4.99 GB | **102.4 mid** | **22.3–23.0 tok/s** | ✅ / ✅ / ✅ |
+| 4 | **LFM2.5-8B-A1B** (`Q4_K_M`, 8.3B/1.5B MoE) | 4.80 GB | Vulkan `ngl=999` `budget=128` | **5.93s** | 4.99 GB | **102.4 mid** | **22.3–23.0 tok/s** | ✅ / ✅ / ✅ *(Native multi-tool)* |
+| ❌ | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` `--no-mmap` | 16.4s | 6.45 GB | 92.7 mid | 19.9–21.3 tok/s | ✅ / ✅ / ❌ *(1/3 multi-tool; hallucinates)* |
 | 5 | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | Vulkan `ngl=999` *(CPU `ngl=0`)* | 7.82s | 7.80 GB | 78.7 mid *(66.4 CPU)* | **13.6–16.8 tok/s** *(12.5–16.0 CPU)* | ✅ / ✅ / ✅ |
 | 6 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999` | 14.37s | 3.10 GB | 89.2 tok/s | 15.6–16.8 tok/s | ✅ / ✅ / ✅ |
 | 7 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0` | 4.45s | 2.33 GB | 64.5 tok/s | 13.2–16.6 tok/s | ✅ / ✅ / ✅ |

@@ -42,9 +42,14 @@ PROMPT = "Reference notes:\n" + <repeated paragraph> * 8
 # Decode test
 POST /completion {"prompt": PROMPT, "n_predict": 256, "temperature": 0.0, "top_k": 1}
 
-# Tool-call test
-TOOLS = [{"type":"function","function":{"name":"get_weather","parameters":{"city":"string"}}}]
-POST /v1/chat/completions {"messages":[{"role":"user","content":"Weather in Pune? Use tool."}], "tools": TOOLS}
+# Tool-call test (Mandatory Zero-Hint Multi-Tool Gate)
+# Single-tool "Use tool" prompts give false positives (e.g. Ling-mini-2.0 passed 1-tool get_weather
+# but hallucinated file listings in Unsloth Studio with toolCallCount=0).
+# Models MUST pass 3/3 with multiple tools (terminal, python, edit_file), tool_choice="auto",
+# plain system prompt ("You are a helpful coding assistant."), and NO hint to use a tool:
+#   1. "List files in D:\\AI\\Unsloth\\02" -> must call terminal
+#   2. "Read D:\\AI\\Unsloth\\02\\LOCAL-LLM-BRIEF.md first 5 lines" -> must call terminal
+#   3. "Check python version on this PC" -> must call terminal
 
 # Coding smoke (4 tasks)
 # 1. codegen: write count_vowels() + auto-assert

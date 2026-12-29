@@ -16,9 +16,10 @@ After cleaning the AMD driver with **AMD Cleanup Utility** in Safe Mode, fresh-i
 | 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | **2.01s** | 667 MB | 171.5 | **27.3–27.8** | ✅ | ✅ | ✅ |
 | 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.31s | 850 MB | **176.6** | **25.8–27.7** | ✅ | ✅ | ✅ |
 | 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.74s | **588 MB** | 125.0 | **24.9–25.5** | ✅ | ✅ | ✅ |
-| 4 | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` (`-ub 256 --no-mmap`) | **16.40s** *(91.8s mmap)* | 6.45 GB | 28.4 / **92.7 mid** | **19.9–21.3** | ✅ | ✅ | ✅ |
-| 4b | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | CPU AVX2 `ngl=0` (`-ub 1024 mmap`) | **3.53s** | 7.34 GB | 14.5–82.9 / 56.7 mid | **14.8–28.1** | ✅ | ✅ | ✅ |
-| 4c | **LFM2.5-8B-A1B** (`Q4_K_M`, 8.3B/1.5B MoE) | 4.80 GB | Vulkan `ngl=999` (`-ub 256 budget=128`) | **5.93s** | 4.99 GB | 26.0–42.1 / **102.4 mid** | **22.3–23.0** | ✅ | ✅ | ✅ |
+| 4 | **LFM2.5-8B-A1B** (`Q4_K_M`, 8.3B/1.5B MoE) | 4.80 GB | Vulkan `ngl=999` (`-ub 256 budget=128`) | **5.93s** | 4.99 GB | 26.0–42.1 / **102.4 mid** | **22.3–23.0** | ✅ | ✅ | ✅ |
+| ❌ | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` (`-ub 256 --no-mmap`) | 16.40s | 6.45 GB | 28.4 / 92.7 mid | 19.9–21.3 | ✅ | ✅ | ❌ *(1/3 multi-tool)* |
+
+> **Real-World Agentic Tool-Calling Finding (2026-12-29):** `Ling-mini-2.0 (Q3_K_S)` passed the 1-tool `get_weather` synthetic test, **but failed in Unsloth Studio (`toolCallCount=0`)** and scored **1/3** on our Zero-Hint Multi-Tool test (`List files` ❌, `Read file` ❌, `Check python` ✅) even with a universal anti-hallucination rule — hallucinating fake directory contents instead. Both **`LFM3-1.7B-QAD`** and **`LFM2.5-8B-A1B (budget=128)`** called `terminal` natively **without any hint**.
 | 5 | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | Vulkan `ngl=999` (`-ub 256 -b 1024`) | 7.82s | 7.80 GB | 25.8–53.9 / 78.7 mid | **13.6–16.8** | ✅ | ✅ | ✅ |
 | 5b | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | CPU AVX2 `ngl=0` (`-ub 1024 -b 2048`) | 7.80s | 8.24 GB | 20.0–65.0 / 66.4 mid | 12.5–16.0 | ✅ | ✅ | ✅ |
 | 6 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 14.37s | 3.10 GB | 89.2 | 15.6–16.8 | ✅ | ✅ | ✅ |

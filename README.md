@@ -28,9 +28,11 @@ All runs below use `llama-server` `2.86.1` (`vulkan` `ngl=999` with `-ub 256 -b 
 | 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999` | **2.01s** | 667 MB | 171.5 tok/s | **27.3–27.8 tok/s** | ✅ / ✅ / ✅ |
 | 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999` | 2.31s | 850 MB | **176.6 tok/s** | **25.8–27.7 tok/s** | ✅ / ✅ / ✅ *(+Vision)* |
 | 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999` | 2.74s | **588 MB** | 125.0 tok/s | **24.9–25.5 tok/s** | ✅ / ✅ / ✅ |
-| 4 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999` | 14.37s | 3.10 GB | 89.2 tok/s | 15.6–16.8 tok/s | ✅ / ✅ / ✅ |
-| 5 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0` | 4.45s | 2.33 GB | 64.5 tok/s | 13.2–16.6 tok/s | ✅ / ✅ / ✅ |
-| 6 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999` | 19.65s | 5.64 GB | 57.3 tok/s | 8.1–8.7 tok/s | ✅ / ✅ / ✅ |
+| 4 | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` *(CPU `ngl=0`)* | 78.4s *(3.5s CPU)* | 2.71 GB *(7.34 GB CPU)* | 92.2 mid *(56.7 CPU)* | **17.1–21.4 tok/s** *(14.8–28.1 CPU)* | ✅ / ✅ / ✅ |
+| 5 | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | Vulkan `ngl=999` *(CPU `ngl=0`)* | 7.82s | 7.80 GB | 78.7 mid *(66.4 CPU)* | **13.6–16.8 tok/s** *(12.5–16.0 CPU)* | ✅ / ✅ / ✅ |
+| 6 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999` | 14.37s | 3.10 GB | 89.2 tok/s | 15.6–16.8 tok/s | ✅ / ✅ / ✅ |
+| 7 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0` | 4.45s | 2.33 GB | 64.5 tok/s | 13.2–16.6 tok/s | ✅ / ✅ / ✅ |
+| 8 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999` | 19.65s | 5.64 GB | 57.3 tok/s | 8.1–8.7 tok/s | ✅ / ✅ / ✅ |
 
 ### 🛠️ Fixing Vega 7 `vk::Queue::submit: ErrorDeviceLost` on Windows
 

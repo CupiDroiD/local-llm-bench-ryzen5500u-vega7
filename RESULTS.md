@@ -16,9 +16,13 @@ After cleaning the AMD driver with **AMD Cleanup Utility** in Safe Mode, fresh-i
 | 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | **2.01s** | 667 MB | 171.5 | **27.3–27.8** | ✅ | ✅ | ✅ |
 | 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.31s | 850 MB | **176.6** | **25.8–27.7** | ✅ | ✅ | ✅ |
 | 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.74s | **588 MB** | 125.0 | **24.9–25.5** | ✅ | ✅ | ✅ |
-| 4 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 14.37s | 3.10 GB | 89.2 | 15.6–16.8 | ✅ | ✅ | ✅ |
-| 5 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0 -ub 1024 -b 2048` | 4.45s | 2.33 GB | 64.5 | 13.2–16.6 | ✅ | ✅ | ✅ |
-| 6 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 19.65s | 5.64 GB | 57.3 | 8.1–8.7 | ✅ | ✅ | ✅ |
+| 4 | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | Vulkan `ngl=999` (`-ub 256 -b 1024`) | 78.43s | 2.71 GB | 20.8–58.8 / **92.2 mid** | **17.1–21.4** | ✅ | ✅ | ✅ |
+| 4b | **Ling-mini-2.0** (`Q3_K_S`, 16.3B/1.4B MoE) | 6.71 GB | CPU AVX2 `ngl=0` (`-ub 1024 -b 2048`) | **3.53s** | 7.34 GB | 14.5–82.9 / 56.7 mid | **14.8–28.1** | ✅ | ✅ | ✅ |
+| 5 | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | Vulkan `ngl=999` (`-ub 256 -b 1024`) | 7.82s | 7.80 GB | 25.8–53.9 / 78.7 mid | **13.6–16.8** | ✅ | ✅ | ✅ |
+| 5b | **Granite-4.0-H-Tiny** (`Q4_K_M`, 7B/1B MoE) | 3.94 GB | CPU AVX2 `ngl=0` (`-ub 1024 -b 2048`) | 7.80s | 8.24 GB | 20.0–65.0 / 66.4 mid | 12.5–16.0 | ✅ | ✅ | ✅ |
+| 6 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 14.37s | 3.10 GB | 89.2 | 15.6–16.8 | ✅ | ✅ | ✅ |
+| 7 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0 -ub 1024 -b 2048` | 4.45s | 2.33 GB | 64.5 | 13.2–16.6 | ✅ | ✅ | ✅ |
+| 8 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 19.65s | 5.64 GB | 57.3 | 8.1–8.7 | ✅ | ✅ | ✅ |
 
 **Additional HuggingFace Candidates Tested (2026-12-29, Rejected):**
 - **`LFM3-1.7B-DFlash2-Q8_0`** (`351.5 MB`, `draft-dflash2`): High draft acceptance (`68%–79%`) on CPU AVX2, but **net decode was slower (`22.2–24.0 tok/s` vs `24.0–25.5 tok/s` baseline)** with `+600 MB` RAM due to DDR4-3200 bandwidth limits; hangs Vega 7 Vulkan (`ErrorDeviceLost`).

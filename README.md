@@ -12,20 +12,33 @@
 | RAM | 16 GB DDR4-3200 (2×8 GB, ~14 GB usable) |
 | Storage | NVMe SSD (C:) + SATA SSD (D:) |
 | OS | Windows 11 x64 |
-| Runtime | llama.cpp `llama-server` (backend 2.86.1, avx2 + vulkan + custom builds) |
+| Runtime | llama.cpp `llama-server` (backend 2.86.1 / b12973, avx2 + vulkan) |
+| GPU Driver | AMD Adrenalin 25.8.1 (Polaris/Vega branch `31.0.21923.11000`, clean install) + `TdrDelay=10` |
+| Power / TDP | Stock 20W/15W → RyzenAdj `30W STAPM / 30W Fast / 26W Slow / 90°C` |
 | Interface | OpenAI-compatible API (`/v1/chat/completions`, `/completion`) |
 
 **Why this hardware?** Most benchmark sites test RTX 4090s and M4 Max. This repo tests what millions of people actually have: cheap laptops with iGPUs.
 
-## 🏆 Headline Results
+## 🏆 Headline Results (2026-12-29 — Post Driver Fix + TDP Boost, 64K ctx)
 
-| Rank | Model | Best Config | Prefill (mid) | Decode | Notes |
-|---|---|---|---|---|---|
-| 🥇 | **LFM3-1.7B** (QAD-Q4_0) | CPU AVX2, ngl 0, 64K ctx | — | **15.5 tok/s** | Speed king on this rig; CPU ngl 0 optimal; 5/5 coding smoke PASS |
-| 🥈 | **Gemma-4-E2B QAT** (UD-Q4_K_XL) | CPU AVX2, ngl 0, 64K ctx | — | **14.1 tok/s** | UD GGUF has no MTP layers; MTP args removed; 5/5 PASS |
-| 🥉 | **Qwen3.5-2B** (Q4_K_M) | CPU AVX2, ngl 0, 64K ctx | — | **12.5 tok/s** | KV q4_0 always; reasoning off; 5/5 PASS |
-| 4 | **Terminus-1** (Q4_K_M) | Vulkan ngl 999, 64K ctx | — | **17.4 tok/s** | New candidate; spark2_5 arch; 3/3 smoke PASS |
-| 5 | **LFM2.5-8B** (A1B Q4_K_M) | Vulkan ngl 999, 64K ctx | — | **14.7 tok/s** | Earlier CPU-stage runs invalid (avx2 ngl ignored); vulkan re-run done |
+All runs below use `llama-server` `2.86.1` (`vulkan` `ngl=999` with `-ub 256 -b 1024`, `q4_0` KV, FlashAttn, `ngram-map-k4v n=8,m=32`, `--ctx-checkpoints 8`, `65536` ctx, `enable_thinking: false`).
+
+| Rank | Model | Size | Backend | Load | RAM | Prefill | Decode | Code / Logic / Tool |
+|---|---|---|---|---|---|---|---|---|
+| 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999` | **2.01s** | 667 MB | 171.5 tok/s | **27.3–27.8 tok/s** | ✅ / ✅ / ✅ |
+| 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999` | 2.31s | 850 MB | **176.6 tok/s** | **25.8–27.7 tok/s** | ✅ / ✅ / ✅ *(+Vision)* |
+| 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999` | 2.74s | **588 MB** | 125.0 tok/s | **24.9–25.5 tok/s** | ✅ / ✅ / ✅ |
+| 4 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999` | 14.37s | 3.10 GB | 89.2 tok/s | 15.6–16.8 tok/s | ✅ / ✅ / ✅ |
+| 5 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0` | 4.45s | 2.33 GB | 64.5 tok/s | 13.2–16.6 tok/s | ✅ / ✅ / ✅ |
+| 6 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999` | 19.65s | 5.64 GB | 57.3 tok/s | 8.1–8.7 tok/s | ✅ / ✅ / ✅ |
+
+### 🛠️ Fixing Vega 7 `vk::Queue::submit: ErrorDeviceLost` on Windows
+
+If you hit `ErrorDeviceLost` on Ryzen 5500U / Vega 7 with `llama.cpp` Vulkan:
+1. **Clean-install Adrenalin 25.8.1 (Polaris/Vega branch):** Run **AMD Cleanup Utility** in Windows Safe Mode first, then install `25.8.1` fresh (dirty upgrades over OEM drivers leave broken Vulkan ICD / shader caches).
+2. **Raise Windows TDR timeout:** Set `TdrDelay = 10` and `TdrDdiDelay = 10` (`REG_DWORD`) in `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers` (reboot required) so cold `mmap` tensor uploads don't hit the 2s default kill timer.
+3. **Cap GPU batch sizes:** Use **`-ub 256 -b 1024`** when `backend == vulkan` (oversized `-ub 1024` shader submits trigger TDR on Vega 7).
+4. **Avoid `DFlash2` on Vega 7 Vulkan:** `LFM3-1.7B-DFlash2-Q8_0` (`draft-dflash2`) hangs Vega 7 Vulkan (`ErrorDeviceLost`) and is slower than `ngram-map-k4v` on CPU AVX2 (`22.2–24.0` vs `24.0–25.5 tok/s`) due to DDR4-3200 bandwidth overhead.
 
 ### ⚡ CPU ngl 0 vs Partial GPU Sweep — Top-3 Models
 

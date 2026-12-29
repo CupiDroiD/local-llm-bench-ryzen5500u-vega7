@@ -1,13 +1,33 @@
 # Full Results — All Models Tested
 
 **Machine:** Ryzen 5 5500U (6C/12T), Vega 7 iGPU (2 GB), 16 GB RAM, Windows 11
-**Stack:** llama.cpp 2.86.1 (avx2/vulkan), port 8082, KV q4_0, `-t 6 -tb 6 -ub 1024 -b 2048 -fa on --load-mode mmap --jinja`
+**Stack:** llama.cpp 2.86.1 (avx2/vulkan), port 8082, KV q4_0, `-t 6 -tb 6 -fa on --load-mode mmap --jinja`
 
 *Decode = generation tok/s · Prefill = prompt eval tok/s · TTFT = time to first token*
 
 ---
 
-## 🏆 Master Summary
+## 🆕 2026-12-29 Update — Post Clean Driver (`25.8.1`) + `TdrDelay=10` + `-ub 256` + `30W/26W` TDP Boost
+
+After cleaning the AMD driver with **AMD Cleanup Utility** in Safe Mode, fresh-installing **Adrenalin 25.8.1 (Polaris/Vega)**, setting **`TdrDelay=10`**, capping GPU micro-batch to **`-ub 256 -b 1024`**, and applying **RyzenAdj `30W/30W/26W`**, all 5 Vulkan runs passed with zero `ErrorDeviceLost`:
+
+| Rank | Model | Size | Config (`65536` ctx, `q4_0` KV, `ngram-map-k4v`) | Load | RAM | Prefill | Decode | Code | Logic | Tool |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 🥇 | **LFM3-1.7B-QAD** (`Q4_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | **2.01s** | 667 MB | 171.5 | **27.3–27.8** | ✅ | ✅ | ✅ |
+| 🥈 | **LFM3-VL-2B-QAD** (`Q4_0` + `mmproj Q8_0`) | 0.98 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.31s | 850 MB | **176.6** | **25.8–27.7** | ✅ | ✅ | ✅ |
+| 🥉 | **Terminus-1** (`Q4_K_M`) | 1.21 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 2.74s | **588 MB** | 125.0 | **24.9–25.5** | ✅ | ✅ | ✅ |
+| 4 | **Nemotron-3.5-Bolt-E2B** (`Q4_K_M`) | 3.81 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 14.37s | 3.10 GB | 89.2 | 15.6–16.8 | ✅ | ✅ | ✅ |
+| 5 | **Qwen3.5-2B** (`Q4_K_M`) | 1.30 GB | CPU AVX2 `ngl=0 -ub 1024 -b 2048` | 4.45s | 2.33 GB | 64.5 | 13.2–16.6 | ✅ | ✅ | ✅ |
+| 6 | **Nemotron-3.5-Bolt-E4B** (`Q4_K_M`) | 5.76 GB | Vulkan `ngl=999 -ub 256 -b 1024` | 19.65s | 5.64 GB | 57.3 | 8.1–8.7 | ✅ | ✅ | ✅ |
+
+**Additional HuggingFace Candidates Tested (2026-12-29, Rejected):**
+- **`LFM3-1.7B-DFlash2-Q8_0`** (`351.5 MB`, `draft-dflash2`): High draft acceptance (`68%–79%`) on CPU AVX2, but **net decode was slower (`22.2–24.0 tok/s` vs `24.0–25.5 tok/s` baseline)** with `+600 MB` RAM due to DDR4-3200 bandwidth limits; hangs Vega 7 Vulkan (`ErrorDeviceLost`).
+- **`MiniCPM5-2B` (`Q4_K_M`)**: `16.4–17.7 tok/s` on CPU AVX2, `3.13 GB` RAM, failed standard OpenAI tool-call test (`llama.cpp` needs XML parser).
+- **`LFM3-Omni-2B` (`Q4_0` + `mmproj Q4_0`)**: `22.9–24.6 tok/s` on CPU AVX2 (all tests PASS), but failed inference on Vega 7 Vulkan.
+
+---
+
+## 🏆 Earlier Master Summary (2026-12-10)
 
 | # | Model | Config | Prefill (short/mid/long) | Decode | Tool | Verdict |
 |---|---|---|---|---|---|---|
